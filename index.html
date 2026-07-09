@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cascina Prelà - Gestione</title>
+    <style>
+        :root {
+            --acacia: #f1c40f;
+            --millefiori: #e67e22;
+            --castagno: #8e44ad;
+            --text-main: #1a1a1a;
+            --nav-bg: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0d47a1; /* Blu di sicurezza */
+            background-image: url('1000195992.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+            padding-bottom: 80px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 20px 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        .header h1 {
+            color: #0d47a1; /* Riprende il blu dello sfondo */
+            margin: 0;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .page {
+            display: none;
+            padding: 20px 15px;
+            animation: fadeIn 0.3s ease;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            border: none;
+        }
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        .color-acacia { color: var(--acacia); border-bottom-color: var(--acacia); }
+        .color-millefiori { color: var(--millefiori); border-bottom-color: var(--millefiori); }
+        .color-castagno { color: var(--castagno); border-bottom-color: var(--castagno); }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+        .row:last-child { border-bottom: none; }
+        
+        .label { font-size: 1.1rem; font-weight: 700; color: #424242; }
+        
+        .counter-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        button.btn-circle {
+            background: #0d47a1;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+        }
+        button.btn-circle:active { transform: scale(0.9); background: #1565c0; }
+        
+        .value-display {
+            font-size: 1.3rem;
+            font-weight: bold;
+            min-width: 40px;
+            text-align: center;
+            color: #000;
+        }
+
+        .summary-box {
+            text-align: center;
+            padding: 30px 10px;
+        }
+        .summary-label {
+            font-size: 1rem;
+            color: #616161;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+        .summary-value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #0d47a1;
+            margin: 10px 0;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--nav-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.2);
+            border-top: none;
+            z-index: 100;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #9e9e9e;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+        }
+        .nav-btn.active { color: #0d47a1; }
+        .nav-icon { font-size: 1.4rem; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🐝 Cascina Prelà</h1>
+    </div>
+
+    <div id="page-riepilogo" class="page active">
+        <div class="card summary-box">
+            <div class="summary-label">Ricavi Totali</div>
+            <div id="totale-ricavi" class="summary-value">€ 0</div>
+            <div class="summary-label">Vendite complessive</div>
+        </div>
+        
+        <div class="card summary-box">
+            <div class="summary-label">Vasi Venduti</div>
+            <div id="totale-vasi" class="summary-value">0</div>
+            <div class="summary-label">Tutti i formati</div>
+        </div>
+    </div>
+
+    <div id="page-vendite" class="page">
+        <div class="card">
+            <div class="card-title color-acacia">Acacia</div>
+            <div class="row">
+                <div class="label">1000 g</div>
+                <div class="counter-group">
+                    <button class="btn-circle" onclick="updateData('v-acacia-1000', -1)">-</button>
+                    <div id="v-acacia-1000" class="value-display">0</div>
+                    <button class="btn-circle" onclick="updateData('v-acacia-1000', 1)">+</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">500 g</div>
+                <div class="counter-group">
+                    <button class="btn-circle" onclick="updateData('v-acacia-500', -1)">-</button>
+                    <div id="v-acacia-500" class="value-display">0</div>
+                    <button class="btn-circle" onclick="updateData('v-acacia-500', 1)">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title color-millefiori">Millefiori</div>
+            <div class="row">
+                <div class="label">1000 g</div>
+                <div class="counter-group">
+                    <button class="btn-circle" onclick="updateData('v-millefiori-1000', -1)">-</button>
+                    <div id="v-millefiori-1000" class="value-display">0</div>
+                    <button class="btn-circle" onclick="updateData('v-millefiori-1000', 1)">+</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">500 g</div>
+                <div class="counter-group">
+                    <button class="btn-circle" onclick="updateData('v-millefiori-500', -1)">-</button>
+                    <div id="v-millefiori-500" class="value-display">0</div>
+                    <button class="btn-circle" onclick="updateData('v-millefiori-500', 1)">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title color-castagno">Castagno</div>
+            <div class="row">
+                <div class="label">1000 g</div>
+                <div class="counter-group">
+                    <button class="btn-circle" onclick="updateData('v-castagno-1000', -1)">-</button>
+                    <div id="v-castagno-1000" class="value-display">0</div>
+                    <button class="btn-circle" onclick="updateData('v-castagno-1000', 1)">+</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label">500 g</div>
+                <div class="counter-group">
+                    <button class="btn-circle" onclick="updateData('v-castagno-500', -1)">-</button>
+                    <div id="v-castagno-500" class="value-display">0</div>
+                    <button class="btn-circle" onclick="updateData('v-castagno-500', 1)">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-produzione" class="page">
+        <div class="card">
+            <div class="card-title">Kg Prodotti</div>
+            
+            <div class="row">
+                <div class="label color-acacia">Acacia</div>
+                <div class="counter-group">
+                    <button class="btn-circle" onclick="updateData('p-acacia', -1)">-</button>
+                    <div id="p-acacia" class="value-display">0</div>
+                    <span class="label">kg</span>
+                    <button class="btn-circle" onclick="updateData('p-acacia', 1)">+</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label color-millefiori">Millefiori</div>
+                <div class="counter-group">
+                    <button class="btn-circle" onclick="updateData('p-millefiori', -1)">-</button>
+                    <div id="p-millefiori" class="value-display">0</div>
+                    <span class="label">kg</span>
+                    <button class="btn-circle" onclick="updateData('p-millefiori', 1)">+</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="label color-castagno">Castagno</div>
+                <div class="counter-group">
+                    <button class="btn-circle" onclick="updateData('p-castagno', -1)">-</button>
+                    <div id="p-castagno" class="value-display">0</div>
+                    <span class="label">kg</span>
+                    <button class="btn-circle" onclick="updateData('p-castagno', 1)">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="switchPage('riepilogo')" id="nav-riepilogo">
+            <span class="nav-icon">📊</span>
+            Riepilogo
+        </button>
+        <button class="nav-btn" onclick="switchPage('vendite')" id="nav-vendite">
+            <span class="nav-icon">🍯</span>
+            Vendite
+        </button>
+        <button class="nav-btn" onclick="switchPage('produzione')" id="nav-produzione">
+            <span class="nav-icon">🐝</span>
+            Produzione
+        </button>
+    </nav>
+
+    <script>
+        const PREZZI = {
+            'v-acacia-1000': 16, 'v-acacia-500': 9,
+            'v-millefiori-1000': 14, 'v-millefiori-500': 8,
+            'v-castagno-1000': 15, 'v-castagno-500': 8.5
+        };
+
+        const KEYS = [
+            'v-acacia-1000', 'v-acacia-500', 'v-millefiori-1000', 'v-millefiori-500', 
+            'v-castagno-1000', 'v-castagno-500', 'p-acacia', 'p-millefiori', 'p-castagno'
+        ];
+
+        window.onload = function() {
+            KEYS.forEach(key => {
+                let saved = localStorage.getItem(key);
+                if (saved) document.getElementById(key).innerText = saved;
+            });
+            calculateSummary();
+        }
+
+        function switchPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('page-' + pageName).classList.add('active');
+            document.getElementById('nav-' + pageName).classList.add('active');
+        }
+
+        function updateData(id, val) {
+            let el = document.getElementById(id);
+            let current = parseInt(el.innerText) || 0;
+            let newVal = current + val;
+            if (newVal >= 0) {
+                el.innerText = newVal;
+                localStorage.setItem(id, newVal);
+                calculateSummary(); 
+            }
+        }
+
+        function calculateSummary() {
+            let totalVasi = 0;
+            let totalRicavi = 0;
+            Object.keys(PREZZI).forEach(key => {
+                let quantita = parseInt(document.getElementById(key).innerText) || 0;
+                totalVasi += quantita;
+                totalRicavi += quantita * PREZZI[key];
+            });
+            document.getElementById('totale-vasi').innerText = totalVasi;
+            document.getElementById('totale-ricavi').innerText = '€ ' + totalRicavi.toFixed(2);
+        }
+    </script>
+</body>
+</html>
